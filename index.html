@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Happy New Year 2027</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#02030c;color:#fff3d0;font-family:Optima,Candara,"Segoe UI",sans-serif}
+#app{position:relative;width:min(100vw,430px);height:100vh;height:100dvh;margin:auto;overflow:hidden}
+canvas{display:block}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff6d5,#ffb83a66 45%,transparent 75%);mix-blend-mode:screen}
+#msg{position:absolute;left:22px;right:22px;top:44%;margin:0;text-align:center;font:italic clamp(13.5px,2.05dvh,17px)/1.55 Georgia,serif;color:#fff0cc;text-shadow:0 1px 8px #000,0 0 3px #000;opacity:0;transition:opacity 1.5s;pointer-events:none}
+nav{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:22px 10px;justify-content:center;padding:0 10px;font-family:"Segoe UI",system-ui,sans-serif}
+button{font:inherit;font-size:14px;cursor:pointer;color:#dfe2f2;background:#10163acc;border:1px solid #ffffff33;border-radius:99px;min-height:48px;padding:0 16px;touch-action:manipulation}
+button i{font-style:normal;color:#ffd36a;margin-right:9px}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid #6fc3ff}
+#go{flex:0 0 74%;min-height:58px;font-weight:700;font-size:18px;letter-spacing:.5px;color:#1c1204;border:0;background:linear-gradient(100deg,#f0b843,#d99a24 48%,#fbdf8c);box-shadow:0 0 28px #ffbe4077}
+#replay{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(10px,calc(50vw - 205px));min-height:36px;font-size:12px}
+#fallback{display:none;position:fixed;inset:0;place-content:center;text-align:center;font-size:8vw;color:#ffd66b}
+h1.sr{position:absolute;left:-999em}
+#credit{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:12px "Segoe UI",system-ui,sans-serif;color:#fff0ccb3;text-shadow:0 1px 4px #000;pointer-events:none}
+nav{margin-bottom:18px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<h1 class="sr">Happy New Year 2027</h1>
+<div id="fallback"></div>
+<main id="app"><div id="flash"></div>
+<p id="msg">“May this year 2027 be filled with God's abundant grace, unwavering faith, divine protection, and endless blessings for our families and friends. May His presence guide every step we take, strengthen us through every challenge, and fill our homes with love, peace, good health, and countless reasons to be grateful.”</p>
+<nav>
+<button id="go">Celebrate 2027!</button>
+<button id="music" aria-pressed="false"><i>▶</i>Play music</button>
+<button id="sfx" aria-pressed="false"><i>✕</i>Firework sounds off</button>
+<button id="replay">Replay</button>
+</nav><p id="credit">Made by Nissih Buctuan</p>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+function fail(msg){$('fallback').style.display='grid';$('fallback').innerHTML='Happy New Year<br>2027<p style="font-size:1rem">'+msg+'</p>';document.querySelector('nav').hidden=true}
+async function main(){
+const THREE=await import('three');
+const add=async p=>import('three/addons/'+p);
+const {EffectComposer}=await add('postprocessing/EffectComposer.js');
+const {RenderPass}=await add('postprocessing/RenderPass.js');
+const {UnrealBloomPass}=await add('postprocessing/UnrealBloomPass.js');
+const {OutputPass}=await add('postprocessing/OutputPass.js');
+const {FontLoader}=await add('loaders/FontLoader.js');
+const {TextGeometry}=await add('geometries/TextGeometry.js');
+const {RoomEnvironment}=await add('environments/RoomEnvironment.js');
+const font=await new FontLoader().loadAsync('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/fonts/optimer_bold.typeface.json');
+
+const mobile=true, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=(a=1,b=0)=>b+Math.random()*(a-b), pick=a=>a[Math.random()*a.length|0];
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const PR=Math.min(devicePixelRatio,mobile?1.5:2);
+renderer.setPixelRatio(PR);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=true;
+$('app').prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x02030c);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+const cam=new THREE.PerspectiveCamera(50,1,.1,600);
+
+/* lights */
+const key=new THREE.DirectionalLight(0xfff0cc,2);key.position.set(-8,14,20);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-20,right:20,top:16,bottom:-16});
+const blue=new THREE.PointLight(0x3377ff,600);blue.position.set(-16,0,8);
+const violet=new THREE.PointLight(0x9a4dff,600);violet.position.set(16,4,8);
+const burstLight=new THREE.PointLight(0xffc860,0);burstLight.position.set(0,0,9);
+scene.add(key,blue,violet,burstLight);
+
+/* 3D text */
+const face=new THREE.MeshStandardMaterial({color:0xffc552,metalness:1,roughness:.24,envMapIntensity:1.1});
+const side=new THREE.MeshStandardMaterial({color:0xb87414,metalness:1,roughness:.32});
+const edge=new THREE.LineBasicMaterial({color:0xffe6a0,transparent:true,opacity:.35,blending:THREE.AdditiveBlending});
+function word(str,size){
+  const g=new TextGeometry(str,{font,size,height:size*.28,curveSegments:8,bevelEnabled:true,bevelThickness:size*.06,bevelSize:size*.025,bevelSegments:4});
+  g.center();g.computeBoundingBox();
+  const m=new THREE.Mesh(g,[face,side]);m.castShadow=m.receiveShadow=true;
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,35),edge));
+  m.userData.w=g.boundingBox.max.x-g.boundingBox.min.x;return m;
+}
+const happy=word('HAPPY',1.7), newyear=word('NEW YEAR',1.7), year=word('2027',5.4);
+const softFace=face.clone(), softSide=side.clone();
+softFace.color.set(0xd9a23c);softFace.envMapIntensity=.55;softFace.roughness=.38;softSide.color.set(0x8a560f);softSide.envMapIntensity=.55;
+for(const m of [happy,newyear]){m.material=[softFace,softSide];m.clear()}
+const title=new THREE.Group();title.add(happy,newyear);scene.add(title,year);
+
+/* glow textures, light rays, lens flare */
+function glow(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.25,'#fff6');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+const tex=glow(), addi={map:tex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false};
+const rays=new THREE.Group();rays.position.set(0,0,-14);scene.add(rays);
+for(let i=0;i<9;i++){const g=new THREE.PlaneGeometry(2.5,50);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({...addi,color:i%2?0x5a6cff:0xffb845,opacity:0}));m.rotation.z=i/9*Math.PI;rays.add(m)}
+const flare=new THREE.Sprite(new THREE.SpriteMaterial({...addi,opacity:0}));
+const streak=new THREE.Sprite(new THREE.SpriteMaterial({...addi,color:0x77aaff,opacity:0}));scene.add(flare,streak);
+
+/* sky: stars and golden dust */
+function cloud(n,color,size,box){const p=new Float32Array(n*3);for(let i=0;i<n;i++)p.set([R(box[0],-box[0]),R(box[1],-box[1]),R(box[2],box[3])],i*3);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  const o=new THREE.Points(g,new THREE.PointsMaterial({...addi,color,size,opacity:0}));scene.add(o);return o}
+const stars=cloud(mobile?900:2200,0xcfdcff,1.1,[220,140,-90,-220]);
+const dust=cloud(250,0xffc454,.22,[14,24,6,-6]);
+const dp=dust.geometry.attributes.position;for(let i=0;i<dp.count;i++)dp.setX(i,(i%2?1:-1)*R(10,6));
+
+/* particle pool for fireworks */
+const N=mobile?9000:24000;
+const pos=new Float32Array(N*3),col=new Float32Array(N*3),siz=new Float32Array(N),alp=new Float32Array(N),P=Array.from({length:N},()=>({l:0}));
+const pg=new THREE.BufferGeometry();
+for(const [n,a,k] of [['position',pos,3],['c',col,3],['s',siz,1],['a',alp,1]])pg.setAttribute(n,new THREE.BufferAttribute(a,k).setUsage(THREE.DynamicDrawUsage));
+const pm=new THREE.ShaderMaterial({uniforms:{h:{value:500}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+vertexShader:`attribute vec3 c;attribute float s,a;uniform float h;varying vec3 C;varying float A,D;
+void main(){vec4 m=modelViewMatrix*vec4(position,1.);D=smoothstep(55.,120.,-m.z);gl_PointSize=s*(1.+D)*h/-m.z;C=c;A=a*(1.-.35*D);gl_Position=projectionMatrix*m;}`,
+fragmentShader:`varying vec3 C;varying float A,D;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(C,A*pow(1.-d,mix(1.6,.8,D)));}`});
+const points=new THREE.Points(pg,pm);points.frustumCulled=false;scene.add(points);
+let cur=0;const tmp=new THREE.Color();
+function spawn(x,y,z,vx,vy,vz,color,life,size,grav=4,drag=1.5,trail=0){
+  const i=cur;cur=(cur+1)%N;Object.assign(P[i],{x,y,z,vx,vy,vz,l:life,m:life,grav,drag,trail,size,color});
+  tmp.set(color).multiplyScalar(2.2);col.set([tmp.r,tmp.g,tmp.b],i*3);
+}
+const COLORS=[0x3d8bff,0x9b5cff,0xffbe3d,0xdfe8ff,0xff3b4e,0xffffff];
+function explode(x,y,z,type=pick(['sphere','ring','spiral','willow']),big=1){
+  const c=type==='willow'?0xffbe3d:pick(COLORS), c2=pick(COLORS), n=(mobile?170:380)*big|0, tilt=R(1.2,-1.2);
+  for(let i=0;i<n;i++){
+    let u=R(1,-1),a=R(6.283),r=Math.sqrt(1-u*u),v=[r*Math.cos(a),u,r*Math.sin(a)],sp=R(17,13)*Math.sqrt(big);
+    if(type==='ring'){a=i/n*6.283;v=[Math.cos(a),Math.sin(a)*Math.cos(tilt),Math.sin(a)*Math.sin(tilt)];if(i%3==0)sp*=.55}
+    if(type==='spiral'){const k=i/n;a=(i%5)*1.257+k*5;v=[Math.cos(a),Math.sin(a),R(.1,-.1)];sp=3+k*18}
+    const w=type==='willow';
+    spawn(x,y,z,v[0]*sp,v[1]*sp,v[2]*sp,i%4?c:c2,w?R(4,2.6):R(2.4,1.4),w?.45:.65,w?3:4,w?1.8:1.5,i%(w?3:9)?0:1);
+  }
+  for(let i=0;i<50*big;i++)spawn(x+(i%2?1:-1)*R(12,8),y+R(5,-5),z,R(1,-1),R(1,-1),0,0xffd980,R(4,2),.3,1.2,1);
+  if(big>1.5){flare.position.set(x,y,z+2);flareV=1}
+  boom(big);
+}
+const rockets=[];let flareV=0,flashV=0;
+function launch(x=R(15,-15),y=R(22,-2),z=R(-25,-75),big=1,type,wait=0){rockets.push({x0:x+R(6,-6),x,y,z,t:-wait,d:R(1.5,1),big,type});whistle()}
+function volley(n){for(let i=0;i<n;i++)launch((i/(n-1)-.5)*30+R(2,-2),R(19,5),R(-30,-65),i==n>>1?2.6:1.2,undefined,i*.11)}
+
+/* confetti */
+const CN=mobile?120:300, conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.22,.12),new THREE.MeshStandardMaterial({color:0xffcf5c,metalness:.9,roughness:.25,side:THREE.DoubleSide}),CN);
+const bits=Array.from({length:CN},(_,i)=>[(i%2?1:-1)*R(1,.76),R(34,14),R(10,-12),R(6),R(2,.8)]),o=new THREE.Object3D();
+conf.frustumCulled=false;scene.add(conf);
+
+/* shooting stars */
+const shots=[0,1].map(()=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(9,3.5,0)]);g.setAttribute('color',new THREE.Float32BufferAttribute([2,2,2.4,0,0,0],3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending}));l.userData.w=R(6,2);l.visible=false;scene.add(l);return l});
+
+/* audio, synthesised so no files are needed */
+let ac,noise,musicOn=false,sfxOn=false,musicId,chord=0,bus;
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate*1.5,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R(1,-1)}ac.resume()}
+function tone(f,dur,vol,type='sine',to=f,at=0,bus=ac.destination){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(bus===fx?.015:dur*.25));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(bus);o.start(t);o.stop(t+dur)}
+let fx,crk;
+function rig(){if(fx)return;const sr=ac.sampleRate,comp=ac.createDynamicsCompressor(),rev=ac.createConvolver(),wet=ac.createGain(),ir=ac.createBuffer(2,sr*2.5,sr);
+for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=R(1,-1)*(1-i/d.length)**4}
+rev.buffer=ir;wet.gain.value=.35;fx=ac.createGain();fx.connect(comp);fx.connect(rev).connect(wet).connect(comp);comp.connect(ac.destination);
+crk=ac.createBuffer(1,sr*1.6,sr);const d=crk.getChannelData(0);for(let k=0;k<220;k++){const at=Math.random()**1.5*(d.length-400)|0,v=R(1,.2)*(1-at/d.length);for(let i=0;i<300;i++)d[at+i]+=R(1,-1)*v*Math.exp(-i/45)}}
+function burst(buf,type,freq,vol,dur,at){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type=type;f.frequency.setValueAtTime(freq,at);if(type==='lowpass')f.frequency.exponentialRampToValueAtTime(80,at+dur);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+dur);s.connect(f).connect(g).connect(fx);s.start(at);s.stop(at+dur)}
+function boom(big){if(!sfxOn)return;const t=ac.currentTime+R(.18,.03),v=Math.min(1,.4+big*.2);
+burst(noise,'highpass',1800,v*.5,.07,t);
+burst(noise,'lowpass',R(1400,700),v,R(1.5,1),t);
+tone(R(95,70),.7,v*.6,'sine',32,t-ac.currentTime,fx);
+if(Math.random()<.65)burst(crk,'highpass',2500,v*.35,1.6,t+.25)}
+function whistle(){if(!sfxOn)return;tone(110,.18,.25,'sine',45,0,fx);if(Math.random()<.5)tone(R(900,600),.9,.012,'sine',R(2000,1500),.05,fx)}
+function pad(){const c=[[130.8,196,329.6],[110,164.8,261.6],[87.3,174.6,220],[98,196,293.7]][chord++%4];c.forEach(f=>tone(f,4.6,.04,'triangle',f,0,bus));c.forEach((f,i)=>tone(f*4,1.6,.018,'sine',f*4,i*.9+.4,bus))}
+const label=(b,on,i,t)=>{b.setAttribute('aria-pressed',on);b.innerHTML='<i>'+i+'</i>'+t};
+$('music').onclick=e=>{audio();musicOn=!musicOn;label(e.currentTarget,musicOn,musicOn?'❚❚':'▶',musicOn?'Pause music':'Play music');clearInterval(musicId);if(musicOn){bus=ac.createGain();bus.connect(ac.destination);pad();musicId=setInterval(pad,4000)}else bus.disconnect()};
+$('sfx').onclick=e=>{audio();rig();sfxOn=!sfxOn;fx.gain.value=sfxOn?1:0;label(e.currentTarget,sfxOn,sfxOn?'♪':'✕','Firework sounds '+(sfxOn?'on':'off'));if(sfxOn)boom(1.5)};
+
+/* layout */
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,cam));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),.45,.4,1.05));
+composer.addPass(new OutputPass());
+let dist=40,yY=6,hy=13,ny=11,hw=9;
+function resize(){
+  const w=$('app').clientWidth,h=$('app').clientHeight,asp=w/h;
+  renderer.setSize(w,h);composer.setPixelRatio(PR);composer.setSize(w,h);
+  cam.aspect=asp;cam.updateProjectionMatrix();pm.uniforms.h.value=h*PR*.75;
+  const k=Math.tan(cam.fov*Math.PI/360);
+  dist=Math.max(year.userData.w,newyear.userData.w)*1.14/2/(k*asp);
+  const H=2*dist*k;hw=H*asp/2;hy=H*.36;ny=H*.29;yY=H*.15;
+  happy.position.x=newyear.position.x=0;
+}
+addEventListener('resize',resize);resize();
+
+/* timeline */
+const clamp=v=>Math.min(1,Math.max(0,v)), out=p=>1-(1-p)**4, inout=p=>p<.5?16*p**5:1-(-2*p+2)**5/2;
+let T=0,prev=performance.now(),nextFire=8.4,done={};
+const once=(k,at,fn)=>{if(T>=at&&!done[k]){done[k]=1;fn()}};
+function reset(){T=0;done={};nextFire=8.4;rockets.length=0;P.forEach(p=>p.l=0);alp.fill(0);flashV=flareV=0}
+$('replay').onclick=reset;
+function golden(n){for(let i=0;i<n;i++){const d=i%2?1:-1;spawn(d*hw*R(1.02,.85),R(8,-14),1,-d*R(2.5),R(18,4),R(3,-3),pick([0xffc043,0xffe39a]),R(2.6,1.2),.28,6,1.2)}}
+$('go').onclick=()=>{if(T<6){T=6;done={a:1,b:1}}flashV=.8;golden(mobile?350:900);volley(mobile?7:11);if(sfxOn)[523,659,784,1047].forEach((f,i)=>tone(f,1.2,.08,'triangle',f,i*.12))};
+
+renderer.setAnimationLoop(now=>{
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;T+=dt;
+  const fade=clamp(T/2);
+  renderer.toneMappingExposure=.2+.85*fade;
+  stars.material.opacity=fade*(.75+.1*Math.sin(T*2));dust.material.opacity=fade*.7;
+  dust.position.y=Math.sin(T*.3);stars.rotation.z=T*.003;
+
+  const a=clamp((T-2)/2), b=clamp((T-4)/1.7);
+  title.visible=T>2;$('msg').style.opacity=T>6?1:0;
+  for(const [m,y] of [[happy,hy],[newyear,ny]]){m.position.y=y+Math.sin(T*.8)*.08;m.position.z=-110*(1-out(a));m.rotation.y=-1.3*(1-out(a))+Math.sin(T*.35)*.05*a}
+  year.visible=T>4;
+  year.position.set(0,yY,-230*(1-inout(b)));
+  year.rotation.set(.35*(1-out(b)),1.1*(1-out(b))+Math.sin(T*.4)*.07*b,0);
+  once('a',5.4,()=>{flashV=calm?.25:1;golden(mobile?300:800);[-11,11].forEach(x=>explode(x,3,-20,'sphere',.7))});
+  once('b',6,()=>{volley(mobile?7:11);launch(0,9,-60,3,'willow',.6)});
+  if(T>nextFire){launch(undefined,undefined,undefined,Math.random()<.12?2.5:1);nextFire=T+R(.9,.25)}
+
+  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.t+=dt;if(r.t<0)continue;const p=clamp(r.t/r.d),x=r.x0+(r.x-r.x0)*p,y=-36+(r.y+36)*(1-(1-p)**2);
+    for(let j=0;j<3;j++)spawn(x+R(.15,-.15),y-R(.7),r.z,R(.6,-.6),R(-1,-4),0,0xffc870,R(.7,.3),.45,2,1);
+    if(p===1){rockets.splice(i,1);explode(r.x,r.y,r.z,r.type,r.big)}}
+
+  for(let i=0;i<N;i++){const p=P[i];if(p.l<=0){alp[i]=0;continue}
+    p.l-=dt;const d=Math.exp(-p.drag*dt);p.vx*=d;p.vz*=d;p.vy=p.vy*d-p.grav*dt;
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+    const f=Math.max(0,p.l/p.m);pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z;
+    siz[i]=p.size*(.5+.5*f);alp[i]=Math.min(1,f*2)*(f<.3&&Math.random()<.3?.2:1);
+    if(p.trail&&Math.random()<dt*14)spawn(p.x,p.y,p.z,0,0,0,p.color,R(.8,.3),p.size*.6,1,1)}
+  for(const k in pg.attributes)pg.attributes[k].needsUpdate=true;
+
+  bits.forEach((c,i)=>{c[1]-=c[4]*dt;if(c[1]<-16)c[1]=R(30,16);o.position.set(c[0]*hw+Math.sin(T+c[3])*.4,c[1],c[2]);o.rotation.set(T*c[4]*2+c[3],T+c[3],c[3]);o.updateMatrix();conf.setMatrixAt(i,o.matrix)});
+  conf.instanceMatrix.needsUpdate=true;conf.visible=T>5.5;
+
+  shots.forEach(l=>{const u=l.userData;u.w-=dt;if(u.w<0){if(!l.visible){l.visible=true;l.position.set(R(70,0),R(55,20),-90);u.w=1.1}else{l.visible=false;u.w=R(7,2)}}if(l.visible){l.position.x-=55*dt;l.position.y-=21*dt}});
+
+  flashV*=Math.exp(-2.8*dt);flareV*=Math.exp(-2*dt);
+  $('flash').style.opacity=flashV*(calm?.2:.45);burstLight.intensity=flashV*250;
+  flare.material.opacity=flareV*.5;flare.scale.setScalar(14);streak.position.copy(flare.position);streak.scale.set(70,1,1);streak.material.opacity=flareV*.7;
+  rays.rotation.z=T*.04;rays.position.y=yY;rays.children.forEach((r,i)=>r.material.opacity=clamp((T-5.4)/2)*(.018+.01*Math.sin(T+i)));
+  blue.position.y=Math.sin(T*.7)*8;violet.position.y=Math.cos(T*.6)*8;
+
+  const sway=calm?0:clamp((T-6)/4);
+  cam.position.set(Math.sin(T*.17)*dist*.012*sway,Math.sin(T*.23)*1.4*sway,dist+4*(1-out(clamp(T/7))));
+  cam.lookAt(0,0,0);
+  composer.render();
+});
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('The graphics context was lost. Reload the page.')});
+}
+main().catch(e=>{console.error(e);fail('The 3D scene could not start. Check your internet connection and that WebGL is enabled.')});
+</script>
+</body>
+</html>
